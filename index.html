@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEXIO Web Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --n:#0A0A0A;--w:#FFFFFF;--g1:#1A1A1A;--g2:#333;--g3:#666;--g4:#999;--g5:#DDD;--g6:#F0F0F0;--g7:#F8F8F8;
+  --gold:#C9973A;--blue:#2563EB;--green:#16A34A;--red:#DC2626;
+  --serif:'Syne',sans-serif;--sans:'DM Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:var(--g7);color:var(--n);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+button{cursor:pointer;font-family:var(--sans)}
+input,textarea,select{font-family:var(--sans)}
+
+/* TOPBAR */
+.topbar{background:var(--n);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;z-index:100}
+.topbar-logo{display:flex;align-items:center;gap:10px}
+.topbar-logo-mark{width:28px;height:28px;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.topbar-logo-mark span{color:#fff;font-family:var(--serif);font-size:.85rem;font-weight:700}
+.topbar-title{font-family:var(--serif);font-size:.85rem;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase}
+.topbar-sub{font-size:.52rem;color:rgba(255,255,255,.4);letter-spacing:.12em;text-transform:uppercase;margin-left:4px}
+.topbar-center{display:flex;align-items:center;gap:6px}
+.tpl-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7);padding:5px 12px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+.tpl-btn:hover,.tpl-btn.on{background:var(--gold);border-color:var(--gold);color:#fff}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.btn-prev{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;padding:6px 14px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+.btn-prev:hover{background:rgba(255,255,255,.15)}
+.btn-dl{background:var(--gold);border:none;color:#fff;padding:6px 16px;font-size:.62rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;transition:all .2s}
+.btn-dl:hover{background:#b8882e}
+
+/* MAIN LAYOUT */
+.main{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR IZQUIERDO — BLOQUES */
+.sidebar-left{width:220px;background:#fff;border-right:1px solid var(--g5);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sidebar-section{padding:12px}
+.sidebar-tit{font-size:.52rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--g4);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--g6)}
+.block-btn{width:100%;background:var(--g7);border:1.5px solid var(--g5);padding:10px 12px;margin-bottom:6px;text-align:left;display:flex;align-items:center;gap:10px;transition:all .2s;color:var(--n)}
+.block-btn:hover{background:var(--n);border-color:var(--n);color:#fff}
+.block-btn-ico{font-size:1.1rem;flex-shrink:0}
+.block-btn-info{flex:1}
+.block-btn-name{font-size:.7rem;font-weight:600;display:block;letter-spacing:.02em}
+.block-btn-desc{font-size:.57rem;color:var(--g4);margin-top:1px}
+.block-btn:hover .block-btn-desc{color:rgba(255,255,255,.6)}
+
+/* CANVAS */
+.canvas-wrap{flex:1;overflow-y:auto;background:var(--g6);padding:24px;display:flex;flex-direction:column;align-items:center;gap:0}
+.canvas-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--g4);text-align:center;gap:12px;pointer-events:none}
+.canvas-empty-ico{font-size:3rem;opacity:.3}
+.canvas-empty-t{font-family:var(--serif);font-size:1.1rem;font-weight:600;opacity:.4}
+.canvas-empty-s{font-size:.72rem;opacity:.3}
+.page-frame{width:100%;max-width:900px;background:#fff;box-shadow:0 4px 24px rgba(0,0,0,.1);min-height:200px;position:relative}
+.block-wrap{position:relative;border:2px solid transparent;transition:border-color .15s}
+.block-wrap:hover{border-color:var(--blue)}
+.block-wrap.selected{border-color:var(--blue)}
+.block-controls{display:none;position:absolute;top:-1px;right:-1px;z-index:10;background:var(--blue);display:flex;gap:0}
+.block-wrap:hover .block-controls,.block-wrap.selected .block-controls{display:flex}
+.bc-btn{background:var(--blue);border:none;color:#fff;width:26px;height:26px;font-size:.7rem;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.bc-btn:hover{background:#1d4ed8}
+.bc-btn.del{background:var(--red)}
+.bc-btn.del:hover{background:#b91c1c}
+.bc-btn.up,.bc-btn.dn{background:var(--g2)}
+.bc-btn.up:hover,.bc-btn.dn:hover{background:var(--n)}
+
+/* SIDEBAR DERECHO — PROPIEDADES */
+.sidebar-right{width:260px;background:#fff;border-left:1px solid var(--g5);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.props-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;color:var(--g4);text-align:center;gap:8px;padding:20px}
+.props-empty-ico{font-size:1.8rem;opacity:.3}
+.props-empty-t{font-size:.72rem;opacity:.4}
+.props-wrap{padding:14px}
+.props-tit{font-size:.58rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--g4);margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--g6)}
+.prop-group{margin-bottom:14px}
+.prop-label{font-size:.55rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--g2);display:block;margin-bottom:4px}
+.prop-input{width:100%;background:var(--g7);border:1.5px solid var(--g5);color:var(--n);font-size:.78rem;padding:7px 9px;outline:none;transition:border-color .15s}
+.prop-input:focus{border-color:var(--n);background:#fff}
+.prop-textarea{width:100%;background:var(--g7);border:1.5px solid var(--g5);color:var(--n);font-size:.75rem;padding:7px 9px;outline:none;resize:vertical;min-height:70px;line-height:1.5}
+.prop-textarea:focus{border-color:var(--n);background:#fff}
+.prop-select{width:100%;background:var(--g7);border:1.5px solid var(--g5);color:var(--n);font-size:.75rem;padding:7px 9px;outline:none}
+.prop-select:focus{border-color:var(--n)}
+.color-row{display:flex;gap:6px;flex-wrap:wrap}
+.color-opt{width:26px;height:26px;border:2px solid transparent;cursor:pointer;transition:transform .15s;flex-shrink:0}
+.color-opt:hover,.color-opt.on{transform:scale(1.15);border-color:var(--n)}
+.prop-color-input{width:100%;height:32px;border:1.5px solid var(--g5);padding:2px;cursor:pointer;background:#fff}
+.btn-apply{width:100%;background:var(--n);color:#fff;border:none;padding:9px;font-size:.65rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;margin-top:4px;transition:background .2s}
+.btn-apply:hover{background:var(--gold)}
+
+/* PREVIEW MODAL */
+.preview-modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);overflow-y:auto}
+.preview-modal.on{display:block}
+.preview-bar{background:var(--n);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0}
+.preview-bar-title{font-family:var(--serif);font-size:.85rem;color:#fff;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.preview-close{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:6px 14px;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.preview-content{padding:24px;display:flex;justify-content:center}
+.preview-frame{width:100%;max-width:1000px;background:#fff;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--n);color:#fff;font-size:.7rem;padding:8px 18px;opacity:0;transition:all .25s;z-index:600;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-mark"><span>N</span></div>
+    <span class="topbar-title">NEXIO</span>
+    <span class="topbar-sub">Web Builder</span>
+  </div>
+  <div class="topbar-center">
+    <span style="font-size:.55rem;color:rgba(255,255,255,.3);letter-spacing:.12em;text-transform:uppercase;margin-right:4px">Plantilla:</span>
+    <button class="tpl-btn on" onclick="aplicarPlantilla('corporativa',this)">Corporativa</button>
+    <button class="tpl-btn" onclick="aplicarPlantilla('landing',this)">Landing</button>
+    <button class="tpl-btn" onclick="aplicarPlantilla('servicio',this)">Servicio</button>
+    <button class="tpl-btn" onclick="aplicarPlantilla('vacia',this)">En blanco</button>
+  </div>
+  <div class="topbar-right">
+    <button class="btn-prev" onclick="previsualizarPagina()">👁 Vista previa</button>
+    <button class="btn-dl" onclick="descargarHTML()">⬇ Descargar HTML</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- SIDEBAR IZQUIERDO -->
+  <div class="sidebar-left">
+    <div class="sidebar-section">
+      <div class="sidebar-tit">Secciones</div>
+      <button class="block-btn" onclick="agregarBloque('nav')"><div class="block-btn-ico">☰</div><div class="block-btn-info"><span class="block-btn-name">Navegación</span><span class="block-btn-desc">Menú superior con logo</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('hero')"><div class="block-btn-ico">⚡</div><div class="block-btn-info"><span class="block-btn-name">Hero</span><span class="block-btn-desc">Título principal y CTA</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('sobre')"><div class="block-btn-ico">ℹ</div><div class="block-btn-info"><span class="block-btn-name">Sobre nosotros</span><span class="block-btn-desc">Descripción de la empresa</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('servicios')"><div class="block-btn-ico">⚙</div><div class="block-btn-info"><span class="block-btn-name">Servicios</span><span class="block-btn-desc">Tarjetas de servicios</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('stats')"><div class="block-btn-ico">📊</div><div class="block-btn-info"><span class="block-btn-name">Estadísticas</span><span class="block-btn-desc">Números destacados</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('galeria')"><div class="block-btn-ico">🖼</div><div class="block-btn-info"><span class="block-btn-name">Galería</span><span class="block-btn-desc">Grid de imágenes</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('equipo')"><div class="block-btn-ico">👥</div><div class="block-btn-info"><span class="block-btn-name">Equipo</span><span class="block-btn-desc">Perfiles del equipo</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('contacto')"><div class="block-btn-ico">✉</div><div class="block-btn-info"><span class="block-btn-name">Contacto</span><span class="block-btn-desc">Formulario y datos</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('cta')"><div class="block-btn-ico">🎯</div><div class="block-btn-info"><span class="block-btn-name">Llamada a acción</span><span class="block-btn-desc">Banner con botón</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('texto')"><div class="block-btn-ico">📝</div><div class="block-btn-info"><span class="block-btn-name">Texto libre</span><span class="block-btn-desc">Párrafo o contenido</span></div></button>
+      <button class="block-btn" onclick="agregarBloque('footer')"><div class="block-btn-ico">▬</div><div class="block-btn-info"><span class="block-btn-name">Footer</span><span class="block-btn-desc">Pie de página</span></div></button>
+    </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-wrap" id="canvas-wrap">
+    <div class="canvas-empty" id="canvas-empty">
+      <div class="canvas-empty-ico">🏗</div>
+      <div class="canvas-empty-t">Su página aparece aquí</div>
+      <div class="canvas-empty-s">Elija una plantilla o agregue bloques desde la izquierda</div>
+    </div>
+    <div class="page-frame" id="page-frame"></div>
+  </div>
+
+  <!-- SIDEBAR DERECHO -->
+  <div class="sidebar-right" id="sidebar-right">
+    <div class="props-empty">
+      <div class="props-empty-ico">🖱</div>
+      <div class="props-empty-t">Haga clic en un bloque para editarlo</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- PREVIEW MODAL -->
+<div class="preview-modal" id="preview-modal">
+  <div class="preview-bar">
+    <span class="preview-bar-title">Vista previa</span>
+    <button class="preview-close" onclick="cerrarPreview()">✕ Cerrar</button>
+  </div>
+  <div class="preview-content">
+    <div class="preview-frame" id="preview-frame"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== DATOS =====================
+var BLOQUES = []; // Array de bloques en la página
+var SEL_ID = null; // ID del bloque seleccionado
+var nextId = 1;
+
+// ===================== PLANTILLAS =====================
+var PLANTILLAS = {
+  corporativa: [
+    {tipo:'nav', data:{logo:'Mi Empresa', menu:'Inicio, Sobre, Servicios, Contacto', bg:'#0A0A0A', color:'#FFFFFF'}},
+    {tipo:'hero', data:{titulo:'Bienvenidos a nuestra empresa', subtitulo:'Soluciones profesionales para su negocio', boton:'Contáctenos', bg:'#1A1A1A', color:'#FFFFFF', btnColor:'#C9973A'}},
+    {tipo:'sobre', data:{titulo:'Quiénes somos', texto:'Somos una empresa comprometida con la excelencia y la innovación. Ofrecemos soluciones de alta calidad para nuestros clientes en toda Colombia.', bg:'#FFFFFF', color:'#0A0A0A'}},
+    {tipo:'servicios', data:{titulo:'Nuestros Servicios', s1:'Consultoría', d1:'Asesoría especializada para su empresa.', s2:'Desarrollo', d2:'Soluciones tecnológicas a medida.', s3:'Soporte', d3:'Atención permanente 24/7.', bg:'#F8F8F8', color:'#0A0A0A'}},
+    {tipo:'contacto', data:{titulo:'Contáctenos', correo:'info@miempresa.com', telefono:'+57 300 000 0000', ciudad:'Colombia', bg:'#FFFFFF', color:'#0A0A0A'}},
+    {tipo:'footer', data:{empresa:'Mi Empresa', texto:'© 2026 Mi Empresa. Todos los derechos reservados.', bg:'#0A0A0A', color:'#FFFFFF'}}
+  ],
+  landing: [
+    {tipo:'nav', data:{logo:'Mi Producto', menu:'Características, Precios, Contacto', bg:'#FFFFFF', color:'#0A0A0A'}},
+    {tipo:'hero', data:{titulo:'El producto que necesitas', subtitulo:'Ahorra tiempo, aumenta tus resultados y lleva tu negocio al siguiente nivel.', boton:'Empezar ahora', bg:'#2563EB', color:'#FFFFFF', btnColor:'#FFFFFF'}},
+    {tipo:'stats', data:{titulo:'Resultados que hablan', n1:'500+', l1:'Clientes', n2:'98%', l2:'Satisfacción', n3:'24/7', l3:'Soporte', n4:'5★', l4:'Calificación', bg:'#0A0A0A', color:'#FFFFFF'}},
+    {tipo:'servicios', data:{titulo:'¿Por qué elegirnos?', s1:'Rápido', d1:'Resultados desde el primer día.', s2:'Seguro', d2:'Sus datos siempre protegidos.', s3:'Soporte', d3:'Equipo disponible siempre.', bg:'#F8F8F8', color:'#0A0A0A'}},
+    {tipo:'cta', data:{titulo:'¿Listo para empezar?', subtitulo:'Únase a cientos de clientes satisfechos.', boton:'Comenzar gratis', bg:'#2563EB', color:'#FFFFFF', btnColor:'#FFFFFF'}},
+    {tipo:'footer', data:{empresa:'Mi Producto', texto:'© 2026 Mi Producto. Todos los derechos reservados.', bg:'#0A0A0A', color:'#FFFFFF'}}
+  ],
+  servicio: [
+    {tipo:'nav', data:{logo:'Mi Servicio', menu:'Inicio, Servicios, Equipo, Contacto', bg:'#16A34A', color:'#FFFFFF'}},
+    {tipo:'hero', data:{titulo:'Servicios profesionales de calidad', subtitulo:'Más de 10 años de experiencia al servicio de Colombia.', boton:'Ver servicios', bg:'#166534', color:'#FFFFFF', btnColor:'#C9973A'}},
+    {tipo:'sobre', data:{titulo:'Nuestra trayectoria', texto:'Con más de una década de experiencia, ofrecemos servicios profesionales que generan resultados reales para nuestros clientes en toda Colombia.', bg:'#FFFFFF', color:'#0A0A0A'}},
+    {tipo:'equipo', data:{titulo:'Nuestro Equipo', n1:'Jorge Jaramillo', c1:'Director', n2:'Ana García', c2:'Coordinadora', n3:'Luis Pérez', c3:'Especialista', bg:'#F8F8F8', color:'#0A0A0A'}},
+    {tipo:'contacto', data:{titulo:'Hablemos', correo:'info@servicio.com', telefono:'+57 300 000 0000', ciudad:'Medellín, Colombia', bg:'#FFFFFF', color:'#0A0A0A'}},
+    {tipo:'footer', data:{empresa:'Mi Servicio', texto:'© 2026 Mi Servicio. Todos los derechos reservados.', bg:'#166534', color:'#FFFFFF'}}
+  ],
+  vacia: []
+};
+
+// ===================== RENDERIZAR BLOQUE HTML =====================
+function renderBloqueHTML(bloque) {
+  var d = bloque.data;
+  var bg = d.bg || '#FFFFFF';
+  var color = d.color || '#0A0A0A';
+  var acento = d.btnColor || '#C9973A';
+
+  switch(bloque.tipo) {
+    case 'nav':
+      return '<div style="background:'+bg+';padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(128,128,128,.15)">'
+        +'<div style="font-family:Georgia,serif;font-size:1.2rem;font-weight:700;color:'+color+';letter-spacing:.06em;text-transform:uppercase">'+( d.logo||'Mi Empresa')+'</div>'
+        +'<div style="display:flex;gap:28px">'+(d.menu||'Inicio').split(',').map(function(m){return '<a href="#" style="font-size:.78rem;color:'+color+';text-decoration:none;letter-spacing:.06em;text-transform:uppercase;opacity:.8">'+m.trim()+'</a>';}).join('')+'</div>'
+        +'</div>';
+
+    case 'hero':
+      return '<div style="background:'+bg+';padding:80px 40px;text-align:center">'
+        +'<h1 style="font-family:Georgia,serif;font-size:3rem;font-weight:300;color:'+color+';line-height:1.2;margin-bottom:18px;letter-spacing:-.01em">'+(d.titulo||'Título Principal')+'</h1>'
+        +'<p style="font-size:1rem;color:'+color+';opacity:.75;max-width:560px;margin:0 auto 32px;line-height:1.7">'+(d.subtitulo||'Subtítulo de la página')+'</p>'
+        +'<a href="#" style="background:'+acento+';color:'+(acento==='#FFFFFF'?'#0A0A0A':'#fff')+';padding:13px 32px;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;display:inline-block">'+(d.boton||'Botón')+'</a>'
+        +'</div>';
+
+    case 'sobre':
+      return '<div style="background:'+bg+';padding:72px 40px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center">'
+        +'<div>'
+        +'<div style="font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:'+acento+';margin-bottom:14px">Sobre nosotros</div>'
+        +'<h2 style="font-family:Georgia,serif;font-size:2rem;font-weight:400;color:'+color+';line-height:1.3;margin-bottom:18px">'+(d.titulo||'Quiénes somos')+'</h2>'
+        +'<p style="font-size:.88rem;color:'+color+';opacity:.7;line-height:1.85">'+(d.texto||'Descripción de la empresa...')+'</p>'
+        +'</div>'
+        +'<div style="background:'+color+';opacity:.06;height:280px"></div>'
+        +'</div>';
+
+    case 'servicios':
+      return '<div style="background:'+bg+';padding:72px 40px;text-align:center">'
+        +'<div style="font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:'+acento+';margin-bottom:12px">Servicios</div>'
+        +'<h2 style="font-family:Georgia,serif;font-size:2rem;font-weight:400;color:'+color+';margin-bottom:48px">'+(d.titulo||'Nuestros Servicios')+'</h2>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px">'
+        +[1,2,3].map(function(i){return '<div style="background:'+(bg==='#FFFFFF'?'#F8F8F8':'rgba(255,255,255,.06)')+';padding:32px 24px;border-top:3px solid '+acento+'">'
+          +'<div style="font-family:Georgia,serif;font-size:1.3rem;font-weight:600;color:'+color+';margin-bottom:10px">'+(d['s'+i]||'Servicio '+i)+'</div>'
+          +'<div style="font-size:.8rem;color:'+color+';opacity:.65;line-height:1.7">'+(d['d'+i]||'Descripción del servicio.')+'</div>'
+          +'</div>';}).join('')
+        +'</div></div>';
+
+    case 'stats':
+      return '<div style="background:'+bg+';padding:60px 40px">'
+        +'<h2 style="font-family:Georgia,serif;font-size:1.8rem;font-weight:400;color:'+color+';text-align:center;margin-bottom:40px">'+(d.titulo||'Estadísticas')+'</h2>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:2px;background:rgba(128,128,128,.2)">'
+        +[1,2,3,4].map(function(i){return '<div style="background:'+bg+';padding:32px 16px;text-align:center">'
+          +'<div style="font-family:Georgia,serif;font-size:2.8rem;font-weight:300;color:'+acento+'">'+(d['n'+i]||'00')+'</div>'
+          +'<div style="font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:'+color+';opacity:.5;margin-top:6px">'+(d['l'+i]||'Label')+'</div>'
+          +'</div>';}).join('')
+        +'</div></div>';
+
+    case 'galeria':
+      return '<div style="background:'+bg+';padding:60px 40px">'
+        +'<h2 style="font-family:Georgia,serif;font-size:1.8rem;font-weight:400;color:'+color+';text-align:center;margin-bottom:32px">'+(d.titulo||'Galería')+'</h2>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px">'
+        +[1,2,3,4,5,6].map(function(i){return '<div style="background:rgba(128,128,128,.12);height:180px;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:rgba(128,128,128,.5);letter-spacing:.1em;text-transform:uppercase">Imagen '+i+'</div>';}).join('')
+        +'</div></div>';
+
+    case 'equipo':
+      return '<div style="background:'+bg+';padding:72px 40px;text-align:center">'
+        +'<div style="font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:'+acento+';margin-bottom:12px">Equipo</div>'
+        +'<h2 style="font-family:Georgia,serif;font-size:2rem;font-weight:400;color:'+color+';margin-bottom:48px">'+(d.titulo||'Nuestro Equipo')+'</h2>'
+        +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px">'
+        +[1,2,3].map(function(i){return '<div>'
+          +'<div style="width:80px;height:80px;background:rgba(128,128,128,.12);border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:2rem">👤</div>'
+          +'<div style="font-family:Georgia,serif;font-size:1rem;font-weight:600;color:'+color+';margin-bottom:4px">'+(d['n'+i]||'Nombre')+'</div>'
+          +'<div style="font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:'+acento+'">'+(d['c'+i]||'Cargo')+'</div>'
+          +'</div>';}).join('')
+        +'</div></div>';
+
+    case 'contacto':
+      return '<div style="background:'+bg+';padding:72px 40px;text-align:center">'
+        +'<div style="font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:'+acento+';margin-bottom:12px">Contacto</div>'
+        +'<h2 style="font-family:Georgia,serif;font-size:2rem;font-weight:400;color:'+color+';margin-bottom:40px">'+(d.titulo||'Contáctenos')+'</h2>'
+        +'<div style="max-width:480px;margin:0 auto">'
+        +'<div style="display:grid;gap:12px;margin-bottom:20px">'
+        +'<input placeholder="Nombre completo" style="width:100%;background:'+(bg==='#FFFFFF'?'#F8F8F8':'rgba(255,255,255,.08)')+';border:1.5px solid rgba(128,128,128,.2);color:'+color+';padding:11px 14px;font-size:.82rem;outline:none">'
+        +'<input placeholder="Correo electrónico" style="width:100%;background:'+(bg==='#FFFFFF'?'#F8F8F8':'rgba(255,255,255,.08)')+';border:1.5px solid rgba(128,128,128,.2);color:'+color+';padding:11px 14px;font-size:.82rem;outline:none">'
+        +'<textarea placeholder="Mensaje..." style="width:100%;background:'+(bg==='#FFFFFF'?'#F8F8F8':'rgba(255,255,255,.08)')+';border:1.5px solid rgba(128,128,128,.2);color:'+color+';padding:11px 14px;font-size:.82rem;outline:none;height:100px;resize:none"></textarea>'
+        +'<button style="background:'+acento+';color:'+(acento==='#FFFFFF'?'#0A0A0A':'#fff')+';border:none;padding:12px;font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer">Enviar mensaje</button>'
+        +'</div>'
+        +'<div style="display:flex;justify-content:center;gap:32px;padding-top:20px;border-top:1px solid rgba(128,128,128,.15)">'
+        +'<div style="text-align:center"><div style="font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:'+color+';opacity:.4;margin-bottom:4px">Correo</div><div style="font-size:.8rem;color:'+color+'">'+(d.correo||'correo@empresa.com')+'</div></div>'
+        +'<div style="text-align:center"><div style="font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:'+color+';opacity:.4;margin-bottom:4px">Teléfono</div><div style="font-size:.8rem;color:'+color+'">'+(d.telefono||'+57 300 000 0000')+'</div></div>'
+        +'<div style="text-align:center"><div style="font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:'+color+';opacity:.4;margin-bottom:4px">Ciudad</div><div style="font-size:.8rem;color:'+color+'">'+(d.ciudad||'Colombia')+'</div></div>'
+        +'</div></div></div>';
+
+    case 'cta':
+      return '<div style="background:'+bg+';padding:72px 40px;text-align:center">'
+        +'<h2 style="font-family:Georgia,serif;font-size:2.4rem;font-weight:300;color:'+color+';line-height:1.2;margin-bottom:14px">'+(d.titulo||'¿Listo para empezar?')+'</h2>'
+        +'<p style="font-size:.9rem;color:'+color+';opacity:.7;margin-bottom:32px">'+(d.subtitulo||'Contáctenos hoy mismo.')+'</p>'
+        +'<a href="#" style="background:'+(d.btnColor||'#FFFFFF')+';color:'+(d.btnColor==='#FFFFFF'?'#0A0A0A':'#fff')+';padding:13px 36px;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;display:inline-block">'+(d.boton||'Empezar')+'</a>'
+        +'</div>';
+
+    case 'texto':
+      return '<div style="background:'+bg+';padding:48px 40px;max-width:700px;margin:0 auto">'
+        +'<p style="font-size:.9rem;color:'+color+';line-height:1.85;text-align:justify">'+(d.texto||'Escriba aquí su contenido...')+'</p>'
+        +'</div>';
+
+    case 'footer':
+      return '<div style="background:'+bg+';padding:32px 40px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">'
+        +'<div style="font-family:Georgia,serif;font-size:.9rem;font-weight:600;color:'+color+';letter-spacing:.08em;text-transform:uppercase">'+(d.empresa||'Mi Empresa')+'</div>'
+        +'<div style="font-size:.65rem;color:'+color+';opacity:.4;letter-spacing:.06em">'+(d.texto||'© 2026 Mi Empresa')+'</div>'
+        +'</div>';
+
+    default:
+      return '<div style="padding:40px;text-align:center;color:#999;background:#f5f5f5">Bloque desconocido</div>';
+  }
+}
+
+// ===================== RENDER CANVAS =====================
+function renderCanvas() {
+  var frame = document.getElementById('page-frame');
+  var empty = document.getElementById('canvas-empty');
+  if (!BLOQUES.length) {
+    frame.innerHTML = '';
+    empty.style.display = 'flex';
+    frame.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  frame.style.display = 'block';
+  frame.innerHTML = BLOQUES.map(function(b, i) {
+    return '<div class="block-wrap'+(SEL_ID===b.id?' selected':'')+'" data-id="'+b.id+'" onclick="seleccionarBloque(\''+b.id+'\')">'
+      +'<div class="block-controls">'
+      +(i>0?'<button class="bc-btn up" onclick="moverBloque(\''+b.id+'\',-1,event)" title="Subir">↑</button>':'')
+      +(i<BLOQUES.length-1?'<button class="bc-btn dn" onclick="moverBloque(\''+b.id+'\',1,event)" title="Bajar">↓</button>':'')
+      +'<button class="bc-btn del" onclick="eliminarBloque(\''+b.id+'\',event)" title="Eliminar">✕</button>'
+      +'</div>'
+      + renderBloqueHTML(b)
+      +'</div>';
+  }).join('');
+}
+
+// ===================== ACCIONES =====================
+function agregarBloque(tipo) {
+  var defaults = {
+    nav:{logo:'Mi Empresa',menu:'Inicio, Servicios, Contacto',bg:'#0A0A0A',color:'#FFFFFF'},
+    hero:{titulo:'Título Principal',subtitulo:'Describa aquí su propuesta de valor.',boton:'Comenzar',bg:'#1A1A1A',color:'#FFFFFF',btnColor:'#C9973A'},
+    sobre:{titulo:'Sobre Nosotros',texto:'Descripción de la empresa o proyecto...',bg:'#FFFFFF',color:'#0A0A0A'},
+    servicios:{titulo:'Nuestros Servicios',s1:'Servicio 1',d1:'Descripción.',s2:'Servicio 2',d2:'Descripción.',s3:'Servicio 3',d3:'Descripción.',bg:'#F8F8F8',color:'#0A0A0A'},
+    stats:{titulo:'En números',n1:'100+',l1:'Clientes',n2:'5★',l2:'Calificación',n3:'10+',l3:'Años',n4:'24/7',l4:'Soporte',bg:'#0A0A0A',color:'#FFFFFF'},
+    galeria:{titulo:'Galería',bg:'#FFFFFF',color:'#0A0A0A'},
+    equipo:{titulo:'Nuestro Equipo',n1:'Nombre 1',c1:'Cargo',n2:'Nombre 2',c2:'Cargo',n3:'Nombre 3',c3:'Cargo',bg:'#F8F8F8',color:'#0A0A0A'},
+    contacto:{titulo:'Contáctenos',correo:'info@empresa.com',telefono:'+57 300 000 0000',ciudad:'Colombia',bg:'#FFFFFF',color:'#0A0A0A'},
+    cta:{titulo:'¿Listo para empezar?',subtitulo:'Contáctenos hoy mismo.',boton:'Empezar',bg:'#2563EB',color:'#FFFFFF',btnColor:'#FFFFFF'},
+    texto:{texto:'Escriba aquí su contenido...',bg:'#FFFFFF',color:'#0A0A0A'},
+    footer:{empresa:'Mi Empresa',texto:'© 2026 Mi Empresa. Todos los derechos reservados.',bg:'#0A0A0A',color:'#FFFFFF'}
+  };
+  var bloque = {id:'b'+nextId++, tipo:tipo, data:Object.assign({},defaults[tipo]||{})};
+  BLOQUES.push(bloque);
+  SEL_ID = bloque.id;
+  renderCanvas();
+  renderProps(bloque);
+  toast('Bloque agregado');
+  // Scroll al final
+  setTimeout(function(){var c=document.getElementById('canvas-wrap');c.scrollTop=c.scrollHeight;},100);
+}
+
+function seleccionarBloque(id) {
+  SEL_ID = id;
+  var bloque = BLOQUES.find(function(b){return b.id===id;});
+  if(bloque) renderProps(bloque);
+  renderCanvas();
+}
+
+function eliminarBloque(id, e) {
+  if(e){e.stopPropagation();}
+  if(!confirm('¿Eliminar este bloque?'))return;
+  BLOQUES = BLOQUES.filter(function(b){return b.id!==id;});
+  if(SEL_ID===id){SEL_ID=null;document.getElementById('sidebar-right').innerHTML='<div class="props-empty"><div class="props-empty-ico">🖱</div><div class="props-empty-t">Haga clic en un bloque para editarlo</div></div>';}
+  renderCanvas();
+  toast('Bloque eliminado');
+}
+
+function moverBloque(id, dir, e) {
+  if(e){e.stopPropagation();}
+  var idx = BLOQUES.findIndex(function(b){return b.id===id;});
+  var newIdx = idx + dir;
+  if(newIdx<0||newIdx>=BLOQUES.length)return;
+  var tmp = BLOQUES[idx];BLOQUES[idx]=BLOQUES[newIdx];BLOQUES[newIdx]=tmp;
+  renderCanvas();
+}
+
+// ===================== PROPIEDADES =====================
+function renderProps(bloque) {
+  var d = bloque.data;
+  var tipo = bloque.tipo;
+  var nombres = {nav:'Navegación',hero:'Hero',sobre:'Sobre nosotros',servicios:'Servicios',stats:'Estadísticas',galeria:'Galería',equipo:'Equipo',contacto:'Contacto',cta:'Llamada a acción',texto:'Texto libre',footer:'Footer'};
+
+  var campos = {
+    nav:[{k:'logo',l:'Nombre / Logo',t:'input'},{k:'menu',l:'Menú (separado por comas)',t:'input'}],
+    hero:[{k:'titulo',l:'Título',t:'input'},{k:'subtitulo',l:'Subtítulo',t:'textarea'},{k:'boton',l:'Texto del botón',t:'input'}],
+    sobre:[{k:'titulo',l:'Título',t:'input'},{k:'texto',l:'Texto',t:'textarea'}],
+    servicios:[{k:'titulo',l:'Título sección',t:'input'},{k:'s1',l:'Servicio 1',t:'input'},{k:'d1',l:'Descripción 1',t:'textarea'},{k:'s2',l:'Servicio 2',t:'input'},{k:'d2',l:'Descripción 2',t:'textarea'},{k:'s3',l:'Servicio 3',t:'input'},{k:'d3',l:'Descripción 3',t:'textarea'}],
+    stats:[{k:'titulo',l:'Título',t:'input'},{k:'n1',l:'Número 1',t:'input'},{k:'l1',l:'Label 1',t:'input'},{k:'n2',l:'Número 2',t:'input'},{k:'l2',l:'Label 2',t:'input'},{k:'n3',l:'Número 3',t:'input'},{k:'l3',l:'Label 3',t:'input'},{k:'n4',l:'Número 4',t:'input'},{k:'l4',l:'Label 4',t:'input'}],
+    galeria:[{k:'titulo',l:'Título',t:'input'}],
+    equipo:[{k:'titulo',l:'Título',t:'input'},{k:'n1',l:'Nombre 1',t:'input'},{k:'c1',l:'Cargo 1',t:'input'},{k:'n2',l:'Nombre 2',t:'input'},{k:'c2',l:'Cargo 2',t:'input'},{k:'n3',l:'Nombre 3',t:'input'},{k:'c3',l:'Cargo 3',t:'input'}],
+    contacto:[{k:'titulo',l:'Título',t:'input'},{k:'correo',l:'Correo',t:'input'},{k:'telefono',l:'Teléfono',t:'input'},{k:'ciudad',l:'Ciudad',t:'input'}],
+    cta:[{k:'titulo',l:'Título',t:'input'},{k:'subtitulo',l:'Subtítulo',t:'input'},{k:'boton',l:'Texto botón',t:'input'}],
+    texto:[{k:'texto',l:'Contenido',t:'textarea'}],
+    footer:[{k:'empresa',l:'Nombre empresa',t:'input'},{k:'texto',l:'Texto pie',t:'input'}]
+  };
+
+  var COLORES = ['#0A0A0A','#FFFFFF','#F8F8F8','#1A1A1A','#2563EB','#16A34A','#DC2626','#C9973A','#7C3AED','#DB2777','#0891B2','#374151'];
+
+  var h = '<div class="props-wrap">';
+  h += '<div class="props-tit">'+( nombres[tipo]||tipo)+' — Propiedades</div>';
+
+  // Campos de contenido
+  (campos[tipo]||[]).forEach(function(campo) {
+    h += '<div class="prop-group">';
+    h += '<label class="prop-label">'+campo.l+'</label>';
+    if(campo.t==='textarea') {
+      h += '<textarea class="prop-textarea" id="prop-'+campo.k+'" onchange="actualizarProp(\''+bloque.id+'\',\''+campo.k+'\',this.value)">'+(d[campo.k]||'')+'</textarea>';
+    } else {
+      h += '<input class="prop-input" type="text" id="prop-'+campo.k+'" value="'+(d[campo.k]||'')+'" onchange="actualizarProp(\''+bloque.id+'\',\''+campo.k+'\',this.value)">';
+    }
+    h += '</div>';
+  });
+
+  // Colores
+  h += '<div class="prop-group"><label class="prop-label">Color de fondo</label>';
+  h += '<div class="color-row">';
+  COLORES.forEach(function(c){
+    h += '<div class="color-opt'+(d.bg===c?' on':'')+'" style="background:'+c+';border:2px solid '+(c==='#FFFFFF'?'#ddd':'transparent')+'" onclick="actualizarProp(\''+bloque.id+'\',\'bg\',\''+c+'\')"></div>';
+  });
+  h += '</div>';
+  h += '<input type="color" class="prop-color-input" value="'+(d.bg||'#FFFFFF')+'" onchange="actualizarProp(\''+bloque.id+'\',\'bg\',this.value)" title="Color personalizado">';
+  h += '</div>';
+
+  h += '<div class="prop-group"><label class="prop-label">Color de texto</label>';
+  h += '<div class="color-row">';
+  ['#0A0A0A','#FFFFFF','#374151','#6B7280','#C9973A','#2563EB','#16A34A','#DC2626'].forEach(function(c){
+    h += '<div class="color-opt'+(d.color===c?' on':'')+'" style="background:'+c+';border:2px solid '+(c==='#FFFFFF'?'#ddd':'transparent')+'" onclick="actualizarProp(\''+bloque.id+'\',\'color\',\''+c+'\')"></div>';
+  });
+  h += '</div>';
+  h += '<input type="color" class="prop-color-input" value="'+(d.color||'#0A0A0A')+'" onchange="actualizarProp(\''+bloque.id+'\',\'color\',this.value)" title="Color personalizado">';
+  h += '</div>';
+
+  if(tipo==='hero'||tipo==='cta'||tipo==='nav') {
+    h += '<div class="prop-group"><label class="prop-label">Color del botón / acento</label>';
+    h += '<div class="color-row">';
+    COLORES.forEach(function(c){
+      h += '<div class="color-opt'+(d.btnColor===c?' on':'')+'" style="background:'+c+';border:2px solid '+(c==='#FFFFFF'?'#ddd':'transparent')+'" onclick="actualizarProp(\''+bloque.id+'\',\'btnColor\',\''+c+'\')"></div>';
+    });
+    h += '</div></div>';
+  }
+
+  h += '</div>';
+  document.getElementById('sidebar-right').innerHTML = h;
+}
+
+function actualizarProp(id, key, val) {
+  var bloque = BLOQUES.find(function(b){return b.id===id;});
+  if(!bloque)return;
+  bloque.data[key] = val;
+  renderCanvas();
+  // Re-render colores activos
+  document.querySelectorAll('.color-opt').forEach(function(el){el.classList.remove('on');});
+}
+
+// ===================== PLANTILLAS =====================
+function aplicarPlantilla(nombre, btn) {
+  if(BLOQUES.length && !confirm('¿Reemplazar la página actual con esta plantilla?'))return;
+  document.querySelectorAll('.tpl-btn').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  BLOQUES = [];
+  nextId = 1;
+  SEL_ID = null;
+  var tpl = PLANTILLAS[nombre] || [];
+  tpl.forEach(function(b){
+    BLOQUES.push({id:'b'+nextId++, tipo:b.tipo, data:Object.assign({},b.data)});
+  });
+  document.getElementById('sidebar-right').innerHTML='<div class="props-empty"><div class="props-empty-ico">🖱</div><div class="props-empty-t">Haga clic en un bloque para editarlo</div></div>';
+  renderCanvas();
+  toast('Plantilla "'+nombre+'" aplicada');
+}
+
+// ===================== PREVIEW =====================
+function previsualizarPagina() {
+  var html = BLOQUES.map(function(b){return renderBloqueHTML(b);}).join('');
+  document.getElementById('preview-frame').innerHTML = html;
+  document.getElementById('preview-modal').classList.add('on');
+}
+function cerrarPreview(){document.getElementById('preview-modal').classList.remove('on');}
+
+// ===================== DESCARGAR HTML =====================
+function descargarHTML() {
+  if(!BLOQUES.length){toast('Agregue bloques primero');return;}
+  var bodyHTML = BLOQUES.map(function(b){return renderBloqueHTML(b);}).join('\n');
+  var full = '<!DOCTYPE html>\n<html lang="es">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Mi Página Web</title>\n<style>\n*{margin:0;padding:0;box-sizing:border-box}\nbody{font-family:Georgia,serif;line-height:1.6}\na{text-decoration:none}\nimg{max-width:100%}\n@media(max-width:768px){\n  div[style*="grid-template-columns"]{grid-template-columns:1fr!important}\n  div[style*="font-size:3rem"]{font-size:1.8rem!important}\n  div[style*="padding:80px 40px"]{padding:48px 20px!important}\n  div[style*="padding:72px 40px"]{padding:48px 20px!important}\n  div[style*="padding:60px 40px"]{padding:40px 20px!important}\n  div[style*="padding:0 40px"]{padding:0 16px!important}\n}\n</style>\n</head>\n<body>\n'+bodyHTML+'\n</body>\n</html>';
+  var blob = new Blob([full], {type:'text/html;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');a.href=url;a.download='mi-pagina-web.html';a.click();
+  URL.revokeObjectURL(url);
+  toast('HTML descargado — Súbalo a GitHub Pages');
+}
+
+// ===================== UTILS =====================
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.className='toast on';setTimeout(function(){t.classList.remove('on');},2500);}
+
+// Iniciar con plantilla corporativa
+aplicarPlantilla('corporativa', document.querySelectorAll('.tpl-btn')[0]);
+</script>
+</body>
+</html>
